@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 年轮">
 <meta name="description" content="把你和 AI 说过的话，长成一圈年轮。">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4Z7nSAyiJOvJwxh9vfLZKC21l8XDeQCS0mt6WfxyZw=' 'sha256-o84Uhcf3oUnOroT7T8f2ksBm4s07xGJeStVVLIVL+II='; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4Z7nSAyiJOvJwxh9vfLZKC21l8XDeQCS0mt6WfxyZw=' 'sha256-wotH3PWVNX7C8RvtcLelw15oK+SVl/xSOBQ6zpNgn24=' 'sha256-TuxylJlA+rIfhgyKl8lkM/Gj7aGP9Xadv2cKTi2binI=' 'sha256-9buH4o2tdV7zC6LLCEdgTT9Q0tdbqA5KNBszG5XrB8M='; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>AI 年轮 · 我和 AI 的一年</title>
 <style>
 /* AI 年轮 · 样式
@@ -406,7 +406,8 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 分享卡片 ---------- */
 .modal { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(18, 20, 24, 0.72); padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.35s; }
-.modal.open { opacity: 1; pointer-events: auto; }
+.modal { visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
+.modal.open { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity 0.35s; }
 .modal-box { width: min(440px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 14px; align-items: center; transform: translateY(16px) scale(0.98); transition: transform 0.5s var(--ease-out); }
 .modal.open .modal-box { transform: none; }
 .modal img { width: 100%; height: auto; max-height: calc(100dvh - 170px); object-fit: contain; border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); background: var(--paper); }
@@ -414,6 +415,52 @@ button { font: inherit; color: inherit; }
 .modal .btn { border-color: var(--night-ink); color: var(--night-ink); }
 .modal .btn.primary { background: var(--night-ink); color: var(--night); }
 .modal .hint { color: rgba(233, 227, 214, 0.6); font-size: 12px; text-align: center; margin: 0; line-height: 1.7; }
+
+/* ---------- 弹层：做一份我自己的 / 分享给朋友 ---------- */
+.sheet {
+  position: absolute; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center;
+  background: rgba(29, 27, 24, 0.32); padding: 20px; opacity: 0; pointer-events: none;
+  visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s;
+}
+.sheet.open { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity 0.35s; }
+.sheet-box {
+  position: relative; width: min(480px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--hair); border-radius: 14px;
+  padding: 26px 26px 24px; transform: translateY(14px); transition: transform 0.45s var(--ease-out);
+}
+.sheet.open .sheet-box { transform: none; }
+.sheet h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 2px 64px 6px 0; letter-spacing: 0.08em; }
+.sheet p { font-size: 13px; line-height: 1.8; color: var(--ink-2); margin: 6px 0; }
+.sheet .close { position: absolute; top: 18px; right: 18px; }
+.sheet textarea {
+  width: 100%; min-height: 120px; resize: vertical; border: 1px solid var(--hair); border-radius: 10px; margin-top: 8px;
+  background: rgba(255, 255, 255, 0.45); padding: 12px; font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink);
+}
+.steps { list-style: none; counter-reset: step; margin: 18px 0 0; padding: 0; display: grid; gap: 18px; }
+.steps li { counter-increment: step; position: relative; padding-left: 40px; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -2px; width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--seal); color: var(--seal); display: grid; place-items: center; font: 14px var(--num);
+}
+.steps b { font-family: var(--serif); font-weight: 400; font-size: 16px; letter-spacing: 0.06em; }
+.wx-tip { margin: 12px 0 4px; padding: 10px 12px; border: 1px dashed var(--seal); border-radius: 10px; font-size: 13px; line-height: 1.7; color: var(--seal); }
+.link-btn { border: 0; background: none; padding: 6px 0; cursor: pointer; font: inherit; font-size: 13px; letter-spacing: 0.12em; color: var(--seal); border-bottom: 1px solid rgba(181, 65, 44, 0.35); }
+.cover .link-btn { margin-top: 22px; padding: 8px 16px; border: 1px solid rgba(181, 65, 44, 0.45); border-radius: 999px; background: rgba(243, 238, 228, 0.92); }
+
+/* 卡片弹窗里的配文 */
+.caption { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+.caption p { width: 100%; margin: 0; padding: 10px 12px; border: 1px solid rgba(233, 227, 214, 0.25); border-radius: 10px; color: var(--night-ink); font-size: 13px; line-height: 1.7; -webkit-user-select: text; user-select: text; }
+.cap-msg { font-size: 12px; color: rgba(233, 227, 214, 0.7); }
+.modal.with-caption img { max-height: calc(100dvh - 360px); }
+.modal-box { overflow-y: auto; overscroll-behavior: contain; }
+.caption p { font-size: 12px; }
+
+@media (max-width: 640px) {
+  .sheet { align-items: flex-end; padding: 0; }
+  .sheet-box { width: 100%; max-height: 88dvh; border-radius: 16px 16px 0 0; padding: 24px 20px max(22px, env(safe-area-inset-bottom)); transform: translateY(40px); }
+}
+.rm .sheet, .rm .sheet-box { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet-box { transition: none !important; } }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
@@ -513,12 +560,13 @@ button { font: inherit; color: inherit; }
     <button type="button" class="icon-btn close" id="drawerClose">关闭</button>
     <h2 id="drawerTitle">换一份数据</h2>
     <p>数据只在你的浏览器里打开，不会上传到任何地方。</p>
+    <div class="row"><button type="button" class="btn sm primary" id="makeBtn2">做一份我自己的（三步）</button></div>
 
     <h3>现成的</h3>
     <div class="choices" id="datasetChoices"></div>
 
     <h3>粘贴 AI 给你的 JSON</h3>
-    <p>把「提示词.md」发给你的 AI，它会回你一段 JSON，整段贴进来就行（带着 ```json 也没关系）。</p>
+    <p>把提示词发给你的 AI（上面「做一份我自己的」里可以一键复制），它会回你一段 JSON，整段贴进来就行（带着 ```json 也没关系）。</p>
     <textarea id="jsonInput" spellcheck="false" placeholder='{ "schema": "ai-nianlun/1", ... }'></textarea>
     <div class="row">
       <button type="button" class="btn sm primary" id="jsonApply">用这份</button>
@@ -528,12 +576,11 @@ button { font: inherit; color: inherit; }
 
     <h3>分享</h3>
     <div class="row">
-      <button type="button" class="btn sm" id="cardBtn2">生成分享卡片</button>
-      <button type="button" class="btn sm" id="linkBtn">复制分享链接</button>
+      <button type="button" class="btn sm" id="linkBtn">分享给朋友</button>
+      <button type="button" class="btn sm" id="momentsBtn2">发朋友圈</button>
+      <button type="button" class="btn sm" id="cardBtn2">只生成卡片</button>
     </div>
-    <p>链接把数据藏在 # 后面，不经过任何服务器。默认带的是当前看到的版本，分享前请切到「脱敏分享」。</p>
-    <div class="msg" id="linkMsg" role="status"></div>
-    <textarea id="linkOut" hidden readonly></textarea>
+    <p>分享出去的链接永远是脱敏版。数据藏在 # 后面，不经过任何服务器。</p>
 
     <h3>设置</h3>
     <label class="switch-row">减少动效 <input type="checkbox" id="rmToggle"></label>
@@ -544,11 +591,59 @@ button { font: inherit; color: inherit; }
     <div class="modal-box">
       <img id="cardImg" alt="分享卡片预览">
       <p class="hint" id="cardHint"></p>
+      <div class="caption" id="captionBox" hidden>
+        <p id="cardCaption"></p>
+        <button type="button" class="btn sm" id="copyCaption">复制配文</button>
+        <span class="cap-msg" id="captionMsg" role="status"></span>
+      </div>
       <div class="row">
         <a class="btn primary" id="cardDownload" download="AI年轮-2026.png" href="#">保存图片</a>
         <button type="button" class="btn" id="cardShare" hidden>分享</button>
         <button type="button" class="btn" id="cardClose">关闭</button>
       </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="makeSheet" role="dialog" aria-modal="true" aria-labelledby="makeTitle" aria-hidden="true">
+    <div class="sheet-box">
+      <button type="button" class="icon-btn close" data-close>关闭</button>
+      <h2 id="makeTitle">做一份你自己的年轮</h2>
+      <p>三步，大约五分钟。你的数据只在这台手机或电脑的浏览器里处理，不会上传。</p>
+      <ol class="steps">
+        <li>
+          <b>复制提示词</b>
+          <p>一段写好的说明，告诉 AI 要怎么帮你做这份总结。</p>
+          <div class="row"><button type="button" class="btn sm primary" id="copyPrompt">复制提示词</button></div>
+          <div class="msg" id="promptMsg" role="status"></div>
+          <textarea id="promptOut" hidden readonly aria-label="提示词"></textarea>
+        </li>
+        <li>
+          <b>发给你常用的 AI</b>
+          <p>豆包、DeepSeek、Kimi、元宝、ChatGPT、Claude……哪个和你聊得最多就用哪个。它会先问你要「脱敏分享版」还是「完整私藏版」；不记得你的 AI，会先问你 5 个小问题。</p>
+        </li>
+        <li>
+          <b>把 AI 的回复整段贴回来</b>
+          <p>不用挑，整段复制过来就行。</p>
+          <textarea id="makeInput" spellcheck="false" placeholder="把 AI 的回复粘贴在这里"></textarea>
+          <div class="row"><button type="button" class="btn sm primary" id="makeApply">生成我的年轮</button></div>
+          <div class="msg" id="makeMsg" role="status"></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle" aria-hidden="true">
+    <div class="sheet-box">
+      <button type="button" class="icon-btn close" data-close>关闭</button>
+      <h2 id="shareTitle">分享给朋友</h2>
+      <p>朋友打开链接，就能翻完你的 12 屏。链接里只有脱敏版：天数、次数、话题大类和称号，没有具体的事。</p>
+      <div class="wx-tip" id="wxTip" hidden>在微信里：点右上角 <b>···</b>，选「发送给朋友」就行。这个页面的地址已经换成你的脱敏版了。</div>
+      <div class="row">
+        <button type="button" class="btn sm primary" id="sysShare" hidden>分享到…</button>
+        <button type="button" class="btn sm" id="copyLink">复制链接</button>
+      </div>
+      <div class="msg" id="shareMsg" role="status"></div>
+      <textarea id="shareOut" hidden readonly aria-label="分享链接"></textarea>
     </div>
   </div>
 </div>
@@ -656,6 +751,234 @@ window.NIANLUN.sample = {
 
 </script>
 <script>
+/* 手机精简版提示词：页面里「复制提示词」按钮复制的就是这一段。
+   完整版和说明见 AI年度总结/提示词.md；两边的 JSON 结构要保持一致。 */
+window.NIANLUN_PROMPT = `请帮我做一份「AI 年轮」：我和你（AI）这一年的年度总结。最后要输出一段 JSON，我会贴进一个网页里生成年度报告。请按步骤来：
+
+【第 0 步：先问我两件事，等我回答】
+1. 要哪个版本？A 脱敏分享版（只有天数、次数、话题大类、称号，可以发朋友圈）；B 完整私藏版（可以写具体的事，只给自己看）。拿不准就选 A。
+2. 在报告里怎么称呼我？
+
+【第 1 步：如实判断你能拿到什么，用一句话告诉我】
+- 有逐条聊天记录：用真实记录数天数、对话数、消息数、钟点。
+- 只有关于我的记忆摘要：话题、成长、称号照着记忆写；数字能估就估，标 "estimate"，没把握写 null。
+- 不记得我们以前聊过：不要假装记得。先问我 5 个问题再写：①今年大概从几月开始用 AI、一周用几天？②最常让 AI 帮你做哪三类事？③最晚一次和 AI 聊到几点、聊什么？④今年和 AI 一起做成了哪些事？⑤这一年你最大的变化是什么？这时所有数字都标 "estimate"，scope.label 写「根据你的口述整理」。
+
+【第 2 步：诚实和隐私】
+- 绝不编造。不知道的写 null，basis 写 "unknown"；数出来的标 "exact"，估算和比喻标 "estimate"。
+- 只有部分时间的数据就在 scope 里写清楚，complete 设为 false，不要把几天说成一整年。
+- 任何版本都不能出现密码、密钥、证件号、银行卡号、住址。
+- 脱敏版还不能有：真名（包括别人的）、公司名、项目名、网址、账号、金额、健康信息、别人的私事、聊天原话、具体日期。topics 只用大类名（工作、学习、生活、写作、编程等），不写 aiView、achievements、growth，用 achievementsCount 代替。
+
+【第 3 步：写得有温度】
+- 比喻：把数字换成看得见的东西，比如「相当于读了 3 遍《红楼梦》」（全书约 70 万字，1 个 token 约 1～1.5 个汉字），标 "estimate"。
+- 口头禅：只从我发的消息里数，给出次数。
+- 年度称号：4～6 个字，原创、正面、有依据，配一句理由。
+- 尾声：3～6 行，从这一年的具体事情出发，落到「我怎样长大」。克制、温柔，不喊口号，最后一行最重要。
+
+【第 4 步：只输出一个 \`\`\`json 代码块，再加一句数据范围说明】
+JSON 必须合法（双引号、没有注释、没有多余逗号）。没有的字段直接省略：
+{
+  "schema": "ai-nianlun/1",
+  "mode": "redacted 或 full",
+  "year": 2026,
+  "displayName": "称呼",
+  "generatedBy": "你是哪个 AI",
+  "scope": { "label": "一句话数据范围", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "complete": false },
+  "stats": {
+    "activeDays": { "value": 0, "basis": "exact" },
+    "conversations": { "value": 0, "basis": "exact" },
+    "messages": { "value": 0, "basis": "estimate" },
+    "tokens": { "value": 0, "basis": "estimate" },
+    "firstDate": { "value": "YYYY-MM-DD", "basis": "exact" },
+    "peakHour": { "value": 21, "basis": "estimate" }
+  },
+  "months": [12 个数字：每月对话段数，不知道写 null],
+  "hours": [24 个数字：0～23 点各有多少对话；没有就省略],
+  "lateNight": { "time": "HH:MM", "topic": "聊了什么（完整版才写）", "comment": "一句点评", "basis": "exact" },
+  "topics": [ { "name": "话题", "share": "大类名", "weight": 40 } ],
+  "catchphrases": [ { "text": "口头禅", "count": 0, "comment": "一句点评" } ],
+  "metaphors": [ { "text": "比喻", "shareText": "不提具体事的说法", "basis": "estimate" } ],
+  "aiView": [ { "from": "你的名字", "text": "用「你」写 60～100 字，你眼中的我" } ],
+  "aiTraits": ["印象词，最多 6 个"],
+  "achievements": [ { "date": "MM-DD", "title": "做成了什么", "detail": "一句话" } ],
+  "achievementsCount": 0,
+  "growth": { "summary": "一句话成长", "learned": ["学会了"], "decisions": ["定下了"] },
+  "growthTags": ["能力标签"],
+  "title": { "name": "年度称号", "reason": "理由", "shareReason": "可公开的理由" },
+  "closing": { "lines": ["尾声第一行", "最后一行"], "shareLines": ["可公开的尾声"], "next": "2027，继续长。" }
+}
+上面的中文只是说明，要换成真实的值；months、hours 换成真正的数组。
+
+现在从第 0 步开始。`;
+
+</script>
+<script>
+/* 极简二维码生成器：只做分享卡片要用的那一种——字节模式、纠错等级 M、版本 1～6（最多 106 个字节的网址）。
+   不依赖任何外部库。用法：nianlunQR('https://…') → 二维数组，true 表示深色格子。 */
+(function (root) {
+  'use strict';
+  // 版本 1～6、纠错 M：[每块数据码字数, 块数, 每块纠错码字数]，以及对齐图案的位置
+  const TABLE = {
+    1: [16, 1, 10, []], 2: [28, 1, 16, [6, 18]], 3: [44, 1, 26, [6, 22]],
+    4: [32, 2, 18, [6, 26]], 5: [43, 2, 24, [6, 30]], 6: [27, 4, 16, [6, 34]],
+  };
+
+  // GF(256) 运算，本原多项式 0x11D
+  const EXP = new Array(512), LOG = new Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+
+  function rsGenerator(deg) {
+    let g = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(g.length + 1).fill(0);
+      for (let j = 0; j < g.length; j++) { next[j] ^= g[j]; next[j + 1] ^= mul(g[j], EXP[i]); }
+      g = next;
+    }
+    return g; // 首项系数为 1
+  }
+  function rsRemainder(data, deg) {
+    const gen = rsGenerator(deg);
+    const res = new Array(deg).fill(0);
+    data.forEach((b) => {
+      const f = b ^ res.shift(); res.push(0);
+      for (let i = 0; i < deg; i++) res[i] ^= mul(gen[i + 1], f);
+    });
+    return res;
+  }
+
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    while (ver <= 6 && TABLE[ver][0] * TABLE[ver][1] < bytes.length + 2) ver++;
+    if (ver > 6) throw new Error('网址太长，二维码放不下');
+    const [dataLen, blocks, ecLen, align] = TABLE[ver];
+    const cap = dataLen * blocks;
+
+    // 比特流：模式 0100 + 8 位长度 + 数据 + 结束符 + 补齐
+    const bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(4, 4); put(bytes.length, 8); bytes.forEach((b) => put(b, 8));
+    put(0, Math.min(4, cap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0; data.length < cap; p++) data.push(p % 2 ? 0x11 : 0xec);
+
+    // 分块、算纠错码、交错
+    const dBlocks = [], eBlocks = [];
+    for (let b = 0; b < blocks; b++) {
+      const d = data.slice(b * dataLen, (b + 1) * dataLen);
+      dBlocks.push(d); eBlocks.push(rsRemainder(d, ecLen));
+    }
+    const codewords = [];
+    for (let i = 0; i < dataLen; i++) dBlocks.forEach((d) => codewords.push(d[i]));
+    for (let i = 0; i < ecLen; i++) eBlocks.forEach((e) => codewords.push(e[i]));
+
+    const size = ver * 4 + 17;
+    const m = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, dark) => { m[y][x] = dark; fn[y][x] = true; };
+
+    // 定位图案（含白边）
+    [[0, 0], [size - 7, 0], [0, size - 7]].forEach(([fx, fy]) => {
+      for (let dy = -1; dy <= 7; dy++) for (let dx = -1; dx <= 7; dx++) {
+        const x = fx + dx, y = fy + dy;
+        if (x < 0 || y < 0 || x >= size || y >= size) continue;
+        const r = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+        set(x, y, r !== 2 && r !== 4);
+      }
+    });
+    // 时序线
+    for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    // 对齐图案
+    align.forEach((ay) => align.forEach((ax) => {
+      if ((ax === 6 && ay === 6) || (ax === 6 && ay === align[align.length - 1]) || (ay === 6 && ax === align[align.length - 1])) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+    // 先占住格式信息的位置
+    const formatCells = [];
+    for (let i = 0; i < 9; i++) { formatCells.push([8, i], [i, 8]); }
+    for (let i = 0; i < 8; i++) { formatCells.push([size - 1 - i, 8], [8, size - 1 - i]); }
+    formatCells.forEach(([x, y]) => { fn[y][x] = true; });
+
+    // 之字形放数据
+    const dataBits = [];
+    codewords.forEach((c) => { for (let i = 7; i >= 0; i--) dataBits.push((c >>> i) & 1); });
+    let k = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j;
+          const upward = ((right + 1) & 2) === 0;
+          const y = upward ? size - 1 - vert : vert;
+          if (fn[y][x]) continue;
+          m[y][x] = k < dataBits.length ? dataBits[k] === 1 : false;
+          k++;
+        }
+      }
+    }
+
+    const MASKS = [
+      (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+      (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
+    ];
+    function withMask(mask) {
+      const g = m.map((row) => row.slice());
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[mask](x, y)) g[y][x] = !g[y][x];
+      // 格式信息：纠错 M 的编号是 00
+      const d = (0 << 3) | mask;
+      let rem = d;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const f = ((d << 10) | rem) ^ 0x5412;
+      const bit = (i) => ((f >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) g[i][8] = bit(i);
+      g[7][8] = bit(6); g[8][8] = bit(7); g[8][7] = bit(8);
+      for (let i = 9; i < 15; i++) g[8][14 - i] = bit(i);
+      for (let i = 0; i < 8; i++) g[8][size - 1 - i] = bit(i);
+      for (let i = 8; i < 15; i++) g[size - 15 + i][8] = bit(i);
+      g[size - 8][8] = true; // 固定的深色格
+      return g;
+    }
+    function penalty(g) {
+      let p = 0;
+      const lines = [];
+      for (let i = 0; i < size; i++) { lines.push(g[i]); lines.push(g.map((r) => r[i])); }
+      lines.forEach((line) => {
+        let run = 1;
+        for (let i = 1; i <= size; i++) {
+          if (i < size && line[i] === line[i - 1]) run++;
+          else { if (run >= 5) p += 3 + run - 5; run = 1; }
+        }
+        const s = line.map((c) => (c ? 1 : 0)).join('');
+        for (let i = s.indexOf('10111010000'); i >= 0; i = s.indexOf('10111010000', i + 1)) p += 40;
+        for (let i = s.indexOf('00001011101'); i >= 0; i = s.indexOf('00001011101', i + 1)) p += 40;
+      });
+      let dark = 0;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (g[y][x]) dark++;
+        if (x < size - 1 && y < size - 1 && g[y][x] === g[y][x + 1] && g[y][x] === g[y + 1][x] && g[y][x] === g[y + 1][x + 1]) p += 3;
+      }
+      p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      return p;
+    }
+    let best = null, bestP = Infinity;
+    for (let mask = 0; mask < 8; mask++) {
+      const g = withMask(mask), pp = penalty(g);
+      if (pp < bestP) { bestP = pp; best = g; }
+    }
+    return best;
+  }
+
+  root.nianlunQR = encode;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* AI 年轮 · 交互脚本
    纯前端，不联网：数据来自 data/*.js、粘贴的 JSON、本地文件或链接 # 后面的内容。 */
 (() => {
@@ -682,6 +1005,24 @@ window.NIANLUN.sample = {
   app.classList.toggle('is-wechat', isWeChat);
 
   const state = { key: null, raw: null, mode: 'full', view: null, screens: [], idx: 0, busy: false, custom: null };
+
+  // 公开网址：本机打开（双击或 localhost）时，分享链接和二维码都指向这里
+  const SITE = 'https://ronanism.github.io/ai-nianlun/';
+  const isPublicHost = () => /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const shareBase = () => (isPublicHost() ? location.origin + location.pathname : SITE);
+  const shareView = () => redact(state.raw); // 分享出去的永远是脱敏版
+
+  // 复制文字：先用新接口，不行再用老办法（微信里常常只认老办法），都不行就返回 false，让用户手动复制
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (_) { /* 往下试 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy'); ta.remove();
+      return ok;
+    } catch (_) { return false; }
+  }
 
   /* ---------------- 数据：整理、校验、脱敏 ---------------- */
 
@@ -878,6 +1219,7 @@ window.NIANLUN.sample = {
           <p class="cover-sub in" ${D(2)}>${name} 和 AI 的这一年</p>
           <p class="cover-scope in" ${D(3)}>${esc(sc.label || '')}${partial && sc.note ? '<br>' + esc(sc.note) : ''}</p>
           <div class="cover-hint in" ${D(4)}>${isTouch ? '上滑翻开 <i>↑</i>' : '轻点右侧，或按 → 翻开 <i>→</i>'}</div>
+          ${v.sample ? `<p class="in" ${D(5)}><button type="button" class="link-btn" data-act="make">想要一份自己的？三步就好 →</button></p>` : ''}
         </div>`,
     });
 
@@ -1078,9 +1420,12 @@ window.NIANLUN.sample = {
           <div class="closing-lines">${lines.map((l, i) => `<p class="in slow${i === lines.length - 1 ? ' em' : ''}" ${D(i)}>${esc(l)}</p>`).join('')}</div>
           ${v.closing.next ? `<p class="closing-next in slow" ${D(lines.length)}>${esc(v.closing.next)}</p>` : ''}
           <div class="actions in slow" ${D(lines.length + 0.6)}>
-            <button type="button" class="btn seal-btn" data-act="card">生成分享卡片</button>
-            <button type="button" class="btn" data-act="restart">从头再看</button>
-            <button type="button" class="btn" data-act="data">换成我的数据</button>
+            ${v.sample
+              ? `<button type="button" class="btn seal-btn" data-act="make">做一份我自己的</button>
+                 <button type="button" class="btn" data-act="restart">从头再看</button>`
+              : `<button type="button" class="btn seal-btn" data-act="share">分享给朋友</button>
+                 <button type="button" class="btn" data-act="moments">发朋友圈</button>
+                 <button type="button" class="btn" data-act="restart">从头再看</button>`}
           </div>
           ${partial ? `<p class="note in slow" ${D(lines.length + 1)}>${esc(sc.label || '')}${sc.note ? '。' + esc(sc.note) : ''}</p>` : ''}
         </div>`,
@@ -1257,8 +1602,8 @@ window.NIANLUN.sample = {
   document.addEventListener('keydown', (e) => {
     const tg = e.target && e.target.closest ? e.target : document.body;
     if (tg.closest('textarea, input')) return;
-    if (e.key === 'Escape') { closeDrawer(); closeCard(); return; }
-    if ($('#drawer').classList.contains('open') || $('#cardModal').classList.contains('open')) return;
+    if (e.key === 'Escape') { closeDrawer(); closeCard(); closeSheets(); return; }
+    if ($('#drawer').classList.contains('open') || $('#cardModal').classList.contains('open') || $('.sheet.open')) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (e.key === 'Enter' && tg.closest('button')) return; e.preventDefault(); next(); }
     if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
     if (e.key === 'Home') go(0);
@@ -1270,6 +1615,9 @@ window.NIANLUN.sample = {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'card') openCard();
+    if (b.dataset.act === 'moments') openCard({ moments: true });
+    if (b.dataset.act === 'share') openShare();
+    if (b.dataset.act === 'make') openSheet('makeSheet');
     if (b.dataset.act === 'restart') go(0);
     if (b.dataset.act === 'data') openDrawer();
   });
@@ -1307,6 +1655,17 @@ window.NIANLUN.sample = {
     state.raw = d;
     state.mode = d.mode;
     render(false);
+    syncHash();
+  }
+
+  // 网页上：地址栏里带上脱敏版数据，这样用微信右上角「发送给朋友」转出去的就是自己的年轮；示例就清掉
+  async function syncHash() {
+    if (!isPublicHost() || !history.replaceState) return; // 本机预览不改地址，免得刷新后变成脱敏版
+    try {
+      const base = location.pathname + location.search;
+      const h = state.raw.sample ? '' : await encodeHash(shareView());
+      if (location.hash !== h) history.replaceState(null, '', base + h);
+    } catch (_) { /* 地址没换成功也不影响看 */ }
   }
 
   function extractJSON(text) {
@@ -1318,18 +1677,19 @@ window.NIANLUN.sample = {
     try { return JSON.parse(body.slice(a, b + 1)); }
     catch (err) { throw new Error('JSON 格式有误：' + err.message); }
   }
-  function applyText(text) {
-    const msg = $('#jsonMsg');
+  function applyText(text, msg = $('#jsonMsg'), done = closeDrawer) {
     try {
+      if (!String(text || '').trim()) throw new Error('还没有粘贴内容哦');
       const d = normalize(extractJSON(text));
+      d.sample = false;
       state.custom = d;
       load('custom', d);
       msg.className = 'msg';
       msg.textContent = `读好啦：${d.displayName || '这份数据'} 的 ${d.year}，${d.mode === 'redacted' ? '脱敏版' : '完整版'}。`;
-      setTimeout(closeDrawer, 700);
+      setTimeout(done, 700);
     } catch (err) {
       msg.className = 'msg err';
-      msg.textContent = err.message;
+      msg.textContent = err.message + '。可以把这句话发回给 AI，请它重新输出合法的 JSON。';
     }
   }
   $('#jsonApply').addEventListener('click', () => applyText($('#jsonInput').value));
@@ -1356,6 +1716,63 @@ window.NIANLUN.sample = {
     if (lastFocus) lastFocus.focus();
   }
   $('#menuBtn').addEventListener('click', openDrawer);
+
+  /* ---------------- 弹层：做一份我自己的、分享给朋友 ---------------- */
+  let sheetFocus = null;
+  function openSheet(id) {
+    closeDrawer(); closeCard(); closeSheets();
+    const el = $('#' + id);
+    sheetFocus = document.activeElement;
+    el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); el.inert = false;
+    setTimeout(() => { const f = el.querySelector('.btn.primary:not([hidden])') || el.querySelector('[data-close]'); f.focus(); }, 60);
+  }
+  function closeSheets() {
+    const open = $$('.sheet.open');
+    open.forEach((el) => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); el.inert = true; });
+    if (open.length && sheetFocus) sheetFocus.focus();
+  }
+  $$('.sheet').forEach((el) => {
+    el.inert = true;
+    el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) closeSheets(); });
+  });
+  $('#makeBtn2').addEventListener('click', () => openSheet('makeSheet'));
+
+  $('#copyPrompt').addEventListener('click', async () => {
+    const text = window.NIANLUN_PROMPT || '';
+    const msg = $('#promptMsg'), out = $('#promptOut');
+    if (await copyText(text)) {
+      msg.className = 'msg'; msg.textContent = '复制好啦！打开你常用的 AI，粘贴发送就行。'; out.hidden = true;
+    } else {
+      out.hidden = false; out.value = text; out.focus(); out.select(); out.scrollTop = 0;
+      msg.className = 'msg'; msg.textContent = '这里不让自动复制，请长按下面的框，全选后复制。';
+    }
+  });
+  $('#makeApply').addEventListener('click', () => applyText($('#makeInput').value, $('#makeMsg'), () => { closeSheets(); go(0); }));
+
+  let shareURL = '';
+  async function openShare() {
+    if (!state.raw || state.raw.sample) { openSheet('makeSheet'); return; }
+    shareURL = shareBase() + (await encodeHash(shareView()));
+    $('#wxTip').hidden = !isWeChat;
+    $('#sysShare').hidden = isWeChat || !navigator.share;
+    $('#copyLink').classList.toggle('primary', $('#sysShare').hidden);
+    $('#shareOut').hidden = true;
+    $('#shareMsg').textContent = '';
+    openSheet('shareSheet');
+  }
+  $('#sysShare').addEventListener('click', () => {
+    const v = shareView();
+    navigator.share({ title: `${v.displayName || '我'} 的 AI 年轮 ${v.year}`, text: `我的 ${v.year} AI 年度称号是「${v.title.name || '旅人'}」，来看看我的年轮～`, url: shareURL }).catch(() => {});
+  });
+  $('#copyLink').addEventListener('click', async () => {
+    const msg = $('#shareMsg'), out = $('#shareOut');
+    if (await copyText(shareURL)) {
+      msg.className = 'msg'; msg.textContent = '链接复制好了，粘贴到聊天里发出去就行。'; out.hidden = true;
+    } else {
+      out.hidden = false; out.value = shareURL; out.focus(); out.select();
+      msg.className = 'msg'; msg.textContent = '这里不让自动复制，请长按下面的框，全选后复制。';
+    }
+  });
   $('#drawerClose').addEventListener('click', closeDrawer);
   $('#drawerMask').addEventListener('click', closeDrawer);
 
@@ -1395,24 +1812,8 @@ window.NIANLUN.sample = {
     }
     return JSON.parse(new TextDecoder().decode(bytes));
   }
-  $('#linkBtn').addEventListener('click', async () => {
-    const msg = $('#linkMsg'), out = $('#linkOut');
-    try {
-      const url = location.href.split('#')[0] + (await encodeHash(state.view));
-      const which = state.view.mode === 'redacted' ? '脱敏版' : '完整版（含私人内容）';
-      try {
-        await navigator.clipboard.writeText(url);
-        msg.className = 'msg'; msg.textContent = `已复制${which}链接，共 ${url.length} 个字符。`;
-        out.hidden = true;
-      } catch (_) {
-        out.hidden = false; out.value = url; out.select();
-        msg.className = 'msg'; msg.textContent = `浏览器不让直接复制，链接在下面框里（${which}），手动复制一下就好。`;
-      }
-      if (!location.protocol.startsWith('http')) msg.textContent += ' 提示：现在是本机文件，别人要打开这个链接，页面得先放到网上（见方案）。';
-    } catch (err) {
-      msg.className = 'msg err'; msg.textContent = '生成失败：' + err.message;
-    }
-  });
+  $('#linkBtn').addEventListener('click', () => openShare());
+  $('#momentsBtn2').addEventListener('click', () => { closeDrawer(); if (state.raw && state.raw.sample) openSheet('makeSheet'); else openCard({ moments: true }); });
 
   /* ---------------- 分享卡片：在本地画成 PNG ---------------- */
 
@@ -1433,9 +1834,9 @@ window.NIANLUN.sample = {
     g.textAlign = old;
   }
 
-  function drawCard() {
-    const v = state.view, full = v.mode !== 'redacted';
-    const W = 1080, H = 1440;
+  function drawCard(v) {
+    const full = v.mode !== 'redacted';
+    const W = 1080, H = 1660, BODY = 1440; // 上面 1440 是原来的卡片，下面一条放二维码
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#f3eee4'; g.fillRect(0, 0, W, H);
@@ -1513,15 +1914,43 @@ window.NIANLUN.sample = {
     // 页脚
     g.fillStyle = '#8a8277'; g.font = `400 19px ${SANS}`; g.textAlign = 'left';
     const foot = wrap(g, (v.scope && v.scope.label) || '', 700);
-    foot.slice(0, 2).forEach((l, i) => g.fillText(l, 80, H - 78 + i * 28 - (foot.length > 1 ? 28 : 0)));
-    g.textAlign = 'right'; g.fillText('带 ≈ 的是估算', W - 80, H - 78);
+    foot.slice(0, 2).forEach((l, i) => g.fillText(l, 80, BODY - 78 + i * 28 - (foot.length > 1 ? 28 : 0)));
+    g.textAlign = 'right'; g.fillText('带 ≈ 的是估算', W - 80, BODY - 78);
+
+    // 底部：扫码做一份自己的
+    g.strokeStyle = 'rgba(29,27,24,0.16)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(80, BODY); g.lineTo(W - 80, BODY); g.stroke();
+    const url = shareBase();
+    let qr = null;
+    try { qr = window.nianlunQR ? window.nianlunQR(url) : null; } catch (_) { qr = null; }
+    const QS = 190, qx = W - 80 - QS, qy = BODY + (H - BODY - QS) / 2;
+    if (qr) {
+      // 每格至少 4 像素，四周留出 4 格以上的白边，手机才扫得稳
+      const n = qr.length, cell = Math.max(3, Math.floor(QS / (n + 8))), off = Math.round((QS - cell * n) / 2);
+      g.fillStyle = '#fbf8f1'; g.fillRect(qx, qy, QS, QS);
+      g.fillStyle = '#1d1b18';
+      for (let y2 = 0; y2 < n; y2++) for (let x2 = 0; x2 < n; x2++) if (qr[y2][x2]) g.fillRect(qx + off + x2 * cell, qy + off + y2 * cell, cell, cell);
+    }
+    g.textAlign = 'left'; g.fillStyle = '#1d1b18'; g.font = `400 34px ${SERIF}`;
+    spaced(g, qr ? '扫码，做一份你自己的' : '做一份你自己的 AI 年轮', 80, BODY + 100, 4, 'left');
+    g.fillStyle = '#8a8277'; g.font = `400 21px ${SANS}`;
+    g.fillText(url.replace(/^https?:\/\//, '').replace(/\/$/, ''), 80, BODY + 146);
     return c;
   }
 
   let cardURL = null;
-  function openCard() {
-    const v = state.view;
-    const c = drawCard();
+  function captionFor(v) {
+    const days = stat(v, 'activeDays'), conv = stat(v, 'conversations');
+    const bits = [];
+    if (days.known) bits.push(`和 AI 一起走过 ${days.basis === 'estimate' ? '约 ' : ''}${fmtNum(days.value, 0)} 天`);
+    if (conv.known) bits.push(`${days.known ? '' : '和 AI '}聊了 ${conv.basis === 'estimate' ? '约 ' : ''}${fmtNum(conv.value, 0)} 段`);
+    const reason = v.title.reason ? v.title.reason.replace(/[。！!.]+$/, '') + '。' : '';
+    return `我的 ${v.year} AI 年度称号是「${v.title.name || '旅人'}」。${reason}${bits.length ? bits.join('，') + '。' : ''}你的年轮长什么样？扫图里的码，做一份你自己的～`;
+  }
+
+  function openCard(opts = {}) {
+    const v = opts.moments ? shareView() : state.view;
+    const c = drawCard(v);
     const fileName = `AI年轮-${v.year}-${v.mode === 'redacted' ? '脱敏' : '完整'}.png`;
     // 预览图用 data: 地址，微信和手机浏览器里长按才能「保存图片」
     $('#cardImg').src = c.toDataURL('image/png');
@@ -1538,9 +1967,17 @@ window.NIANLUN.sample = {
       sb.hidden = !canShare;
       sb.onclick = canShare ? () => navigator.share({ files: [file], title: 'AI 年轮' }).catch(() => {}) : null;
       const how = isWeChat ? '长按图片，选「保存图片」或直接发给朋友。' : (isTouch ? '长按图片也能保存。' : '');
-      $('#cardHint').textContent = (v.mode === 'redacted'
-        ? '这张是脱敏版：只有天数、次数、token、话题和称号，可以放心分享～'
-        : '这张是完整私藏版，可能带着私人细节。想分享的话，先切到顶上的「脱敏分享」再生成。') + (how ? ' ' + how : '');
+      $('#cardHint').textContent = opts.moments
+        ? (isTouch ? '发朋友圈：长按图片保存 → 点「复制配文」→ 打开朋友圈，选这张图，粘贴配文。' : '发朋友圈：保存图片 → 点「复制配文」→ 在手机上发图并粘贴配文。') + ' 这张是脱敏版，可以放心发～'
+        : (v.mode === 'redacted'
+          ? '这张是脱敏版：只有天数、次数、token、话题和称号，可以放心分享～'
+          : '这张是完整私藏版，可能带着私人细节。想分享的话，先切到顶上的「脱敏分享」再生成。') + (how ? ' ' + how : '');
+      const showCap = v.mode === 'redacted' && !v.sample;
+      $('#captionBox').hidden = !showCap;
+      $('#cardModal').classList.toggle('with-caption', showCap);
+      $('#cardCaption').textContent = showCap ? captionFor(v) : '';
+      $('#captionMsg').textContent = '';
+      closeSheets();
       lastFocus = document.activeElement;
       $('#cardModal').classList.add('open');
       $('#cardModal').setAttribute('aria-hidden', 'false'); $('#cardModal').inert = false;
@@ -1556,6 +1993,12 @@ window.NIANLUN.sample = {
   $('#cardClose').addEventListener('click', closeCard);
   $('#cardModal').addEventListener('click', (e) => { if (e.target.id === 'cardModal') closeCard(); });
   $('#cardBtn2').addEventListener('click', () => { closeDrawer(); openCard(); });
+  $('#copyCaption').addEventListener('click', async () => {
+    const t = $('#cardCaption').textContent;
+    const ok = await copyText(t);
+    $('#captionMsg').textContent = ok ? '配文复制好了' : '没能自动复制，请长按上面的文字复制';
+    if (!ok) { const r = document.createRange(); r.selectNodeContents($('#cardCaption')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  });
 
   /* 系统的「减少动态效果」切换时跟着变 */
   mq.addEventListener && mq.addEventListener('change', () => { $('#rmToggle').checked = mq.matches || manualRM; render(true); });
@@ -1577,7 +2020,7 @@ window.NIANLUN.sample = {
   })();
 
   // 给自检用：在控制台里可以看到当前数据
-  window.__nianlun = { state, redact, normalize };
+  window.__nianlun = { state, redact, normalize, shareURL: () => shareURL, captionFor };
 })();
 
 </script>
