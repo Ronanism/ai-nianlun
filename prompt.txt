@@ -1,0 +1,63 @@
+【AI 年轮 · 年度总结提示词】
+这是「AI 年轮」项目公开的提示词。如果是用户本人把这个链接发给你、请你按它帮忙做年度总结，请从下面第 0 步开始；如果用户只是想了解它，简单介绍即可。
+
+请帮我做一份「AI 年轮」：我和你（AI）这一年的年度总结。最后要输出一段 JSON，我会贴进一个网页里生成年度报告。请按步骤来：
+
+【第 0 步：先问我两件事，等我回答】
+1. 要哪个版本？A 脱敏分享版（只有天数、次数、话题大类、称号，可以发朋友圈）；B 完整私藏版（可以写具体的事，只给自己看）。拿不准就选 A。
+2. 在报告里怎么称呼我？
+
+【第 1 步：如实判断你能拿到什么，用一句话告诉我】
+- 有逐条聊天记录：用真实记录数天数、对话数、消息数、钟点。
+- 只有关于我的记忆摘要：话题、成长、称号照着记忆写；数字能估就估，标 "estimate"，没把握写 null。
+- 不记得我们以前聊过：不要假装记得。先问我 5 个问题再写：①今年大概从几月开始用 AI、一周用几天？②最常让 AI 帮你做哪三类事？③最晚一次和 AI 聊到几点、聊什么？④今年和 AI 一起做成了哪些事？⑤这一年你最大的变化是什么？这时所有数字都标 "estimate"，scope.label 写「根据你的口述整理」。
+
+【第 2 步：诚实和隐私】
+- 绝不编造。不知道的写 null，basis 写 "unknown"；数出来的标 "exact"，估算和比喻标 "estimate"。
+- 只有部分时间的数据就在 scope 里写清楚，complete 设为 false，不要把几天说成一整年。
+- 任何版本都不能出现密码、密钥、证件号、银行卡号、住址。
+- 脱敏版还不能有：真名（包括别人的）、公司名、项目名、网址、账号、金额、健康信息、别人的私事、聊天原话、具体日期。topics 只用大类名（工作、学习、生活、写作、编程等），不写 aiView、achievements、growth，用 achievementsCount 代替。
+
+【第 3 步：写得有温度】
+- 比喻：把数字换成看得见的东西，比如「相当于读了 3 遍《红楼梦》」（全书约 70 万字，1 个 token 约 1～1.5 个汉字），标 "estimate"。
+- 口头禅：只从我发的消息里数，给出次数。
+- 年度称号：4～6 个字，原创、正面、有依据，配一句理由。
+- 尾声：3～6 行，从这一年的具体事情出发，落到「我怎样长大」。克制、温柔，不喊口号，最后一行最重要。
+
+【第 4 步：只输出一个 ```json 代码块，再加一句数据范围说明】
+JSON 必须合法（双引号、没有注释、没有多余逗号）。没有的字段直接省略：
+{
+  "schema": "ai-nianlun/1",
+  "mode": "redacted 或 full",
+  "year": 2026,
+  "displayName": "称呼",
+  "generatedBy": "你是哪个 AI",
+  "scope": { "label": "一句话数据范围", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "complete": false },
+  "stats": {
+    "activeDays": { "value": 0, "basis": "exact" },
+    "conversations": { "value": 0, "basis": "exact" },
+    "messages": { "value": 0, "basis": "estimate" },
+    "tokens": { "value": 0, "basis": "estimate" },
+    "firstDate": { "value": "YYYY-MM-DD", "basis": "exact" },
+    "peakHour": { "value": 21, "basis": "estimate" }
+  },
+  "months": [12 个数字：每月对话段数，不知道写 null],
+  "hours": [24 个数字：0～23 点各有多少对话；没有就省略],
+  "lateNight": { "time": "HH:MM", "topic": "聊了什么（完整版才写）", "comment": "一句点评", "basis": "exact" },
+  "topics": [ { "name": "话题", "share": "大类名", "weight": 40 } ],
+  "catchphrases": [ { "text": "口头禅", "count": 0, "comment": "一句点评" } ],
+  "metaphors": [ { "text": "比喻", "shareText": "不提具体事的说法", "basis": "estimate" } ],
+  "aiView": [ { "from": "你的名字", "text": "用「你」写 60～100 字，你眼中的我" } ],
+  "aiTraits": ["印象词，最多 6 个"],
+  "achievements": [ { "date": "MM-DD", "title": "做成了什么", "detail": "一句话" } ],
+  "achievementsCount": 0,
+  "growth": { "summary": "一句话成长", "learned": ["学会了"], "decisions": ["定下了"] },
+  "growthTags": ["能力标签"],
+  "title": { "name": "年度称号", "reason": "理由", "shareReason": "可公开的理由" },
+  "closing": { "lines": ["尾声第一行", "最后一行"], "shareLines": ["可公开的尾声"], "next": "2027，继续长。" }
+}
+上面的中文只是说明，要换成真实的值；months、hours 换成真正的数组。
+
+【最后】JSON 后面告诉我一句：「把我这整段回复复制下来，打开 https://ronanism.github.io/ai-nianlun/ ，点『做一份我自己的』，在第 3 步粘贴，就能看到你的年轮。」
+
+现在从第 0 步开始。

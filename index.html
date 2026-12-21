@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 年轮">
 <meta name="description" content="把你和 AI 说过的话，长成一圈年轮。">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4Z7nSAyiJOvJwxh9vfLZKC21l8XDeQCS0mt6WfxyZw=' 'sha256-wotH3PWVNX7C8RvtcLelw15oK+SVl/xSOBQ6zpNgn24=' 'sha256-TuxylJlA+rIfhgyKl8lkM/Gj7aGP9Xadv2cKTi2binI=' 'sha256-9buH4o2tdV7zC6LLCEdgTT9Q0tdbqA5KNBszG5XrB8M='; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4Z7nSAyiJOvJwxh9vfLZKC21l8XDeQCS0mt6WfxyZw=' 'sha256-7KBkDnX6Lz6ThCQONaSmluhYUy451cPldZ5CLmA+MYo=' 'sha256-TuxylJlA+rIfhgyKl8lkM/Gj7aGP9Xadv2cKTi2binI=' 'sha256-9mWrruZ7bwQXmuP64Bc4BhYFtEZ3hypKczIhPSO85iM='; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>AI 年轮 · 我和 AI 的一年</title>
 <style>
 /* AI 年轮 · 样式
@@ -447,6 +447,11 @@ button { font: inherit; color: inherit; }
 .link-btn { border: 0; background: none; padding: 6px 0; cursor: pointer; font: inherit; font-size: 13px; letter-spacing: 0.12em; color: var(--seal); border-bottom: 1px solid rgba(181, 65, 44, 0.35); }
 .cover .link-btn { margin-top: 22px; padding: 8px 16px; border: 1px solid rgba(181, 65, 44, 0.45); border-radius: 999px; background: rgba(243, 238, 228, 0.92); }
 
+.sheet h3 { font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: var(--ink-3); margin: 26px 0 6px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.sheet .quote { margin: 8px 0; padding: 10px 12px; border-left: 2px solid var(--seal); background: rgba(255, 255, 255, 0.45); color: var(--ink); font-size: 13px; line-height: 1.75; white-space: pre-line; word-break: break-all; -webkit-user-select: text; user-select: text; }
+.sheet .small { font-size: 12px; color: var(--ink-3); }
+.sheet .small .link-btn { font-size: 12px; letter-spacing: 0.04em; padding: 0; }
+
 /* 卡片弹窗里的配文 */
 .caption { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
 .caption p { width: 100%; margin: 0; padding: 10px 12px; border: 1px solid rgba(233, 227, 214, 0.25); border-radius: 10px; color: var(--night-ink); font-size: 13px; line-height: 1.7; -webkit-user-select: text; user-select: text; }
@@ -611,15 +616,17 @@ button { font: inherit; color: inherit; }
       <p>三步，大约五分钟。你的数据只在这台手机或电脑的浏览器里处理，不会上传。</p>
       <ol class="steps">
         <li>
-          <b>复制提示词</b>
-          <p>一段写好的说明，告诉 AI 要怎么帮你做这份总结。</p>
-          <div class="row"><button type="button" class="btn sm primary" id="copyPrompt">复制提示词</button></div>
+          <b>复制一句话</b>
+          <p>就一句话，里面有个链接，AI 会自己打开、读完整的步骤。</p>
+          <p class="quote" id="aiMsgPreview"></p>
+          <div class="row"><button type="button" class="btn sm primary" id="copyPrompt">复制这句话</button></div>
           <div class="msg" id="promptMsg" role="status"></div>
-          <textarea id="promptOut" hidden readonly aria-label="提示词"></textarea>
+          <textarea id="promptOut" hidden readonly aria-label="要复制的内容"></textarea>
         </li>
         <li>
           <b>发给你常用的 AI</b>
-          <p>豆包、DeepSeek、Kimi、元宝、ChatGPT、Claude……哪个和你聊得最多就用哪个。它会先问你要「脱敏分享版」还是「完整私藏版」；不记得你的 AI，会先问你 5 个小问题。</p>
+          <p>豆包、Kimi、元宝、ChatGPT、Claude……哪个和你聊得最多就用哪个。它会先问你要「脱敏分享版」还是「完整私藏版」；不记得你的 AI，会先问你 5 个小问题。</p>
+          <p class="small">AI 说打不开链接？可能是没开联网。打开联网再试，或者 <button type="button" class="link-btn" id="copyPromptFull">复制完整提示词</button> 直接发给它。</p>
         </li>
         <li>
           <b>把 AI 的回复整段贴回来</b>
@@ -644,6 +651,13 @@ button { font: inherit; color: inherit; }
       </div>
       <div class="msg" id="shareMsg" role="status"></div>
       <textarea id="shareOut" hidden readonly aria-label="分享链接"></textarea>
+
+      <h3>邀请朋友也做一份</h3>
+      <p>发到群里或朋友圈都行。朋友把这段话整段转发给自己的 AI，就能开始做。</p>
+      <p class="quote" id="invitePreview"></p>
+      <div class="row"><button type="button" class="btn sm" id="copyInvite">复制邀请语</button></div>
+      <div class="msg" id="inviteMsg" role="status"></div>
+      <textarea id="inviteOut" hidden readonly aria-label="邀请语"></textarea>
     </div>
   </div>
 </div>
@@ -751,9 +765,14 @@ window.NIANLUN.sample = {
 
 </script>
 <script>
-/* 手机精简版提示词：页面里「复制提示词」按钮复制的就是这一段。
+/* 网页版提示词。两个用处：
+   1. 打包时写成 h5/prompt.txt，放在网站上，用户只要把一句话（带这个网址）发给 AI，AI 自己打开读；
+   2. AI 打不开链接时，页面「复制完整提示词」复制的也是这一段。
    完整版和说明见 AI年度总结/提示词.md；两边的 JSON 结构要保持一致。 */
-window.NIANLUN_PROMPT = `请帮我做一份「AI 年轮」：我和你（AI）这一年的年度总结。最后要输出一段 JSON，我会贴进一个网页里生成年度报告。请按步骤来：
+window.NIANLUN_PROMPT = `【AI 年轮 · 年度总结提示词】
+这是「AI 年轮」项目公开的提示词。如果是用户本人把这个链接发给你、请你按它帮忙做年度总结，请从下面第 0 步开始；如果用户只是想了解它，简单介绍即可。
+
+请帮我做一份「AI 年轮」：我和你（AI）这一年的年度总结。最后要输出一段 JSON，我会贴进一个网页里生成年度报告。请按步骤来：
 
 【第 0 步：先问我两件事，等我回答】
 1. 要哪个版本？A 脱敏分享版（只有天数、次数、话题大类、称号，可以发朋友圈）；B 完整私藏版（可以写具体的事，只给自己看）。拿不准就选 A。
@@ -809,6 +828,8 @@ JSON 必须合法（双引号、没有注释、没有多余逗号）。没有的
   "closing": { "lines": ["尾声第一行", "最后一行"], "shareLines": ["可公开的尾声"], "next": "2027，继续长。" }
 }
 上面的中文只是说明，要换成真实的值；months、hours 换成真正的数组。
+
+【最后】JSON 后面告诉我一句：「把我这整段回复复制下来，打开 https://ronanism.github.io/ai-nianlun/ ，点『做一份我自己的』，在第 3 步粘贴，就能看到你的年轮。」
 
 现在从第 0 步开始。`;
 
@@ -1011,6 +1032,11 @@ JSON 必须合法（双引号、没有注释、没有多余逗号）。没有的
   const isPublicHost = () => /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const shareBase = () => (isPublicHost() ? location.origin + location.pathname : SITE);
   const shareView = () => redact(state.raw); // 分享出去的永远是脱敏版
+
+  // 发给 AI 的一句话：完整提示词放在网站的 prompt.txt 里，AI 自己去读
+  const PROMPT_URL = SITE + 'prompt.txt';
+  const AI_MSG = `请打开 ${PROMPT_URL} ，按里面的步骤，帮我做一份「AI 年轮」年度总结。如果打不开这个链接，请直接告诉我。`;
+  const INVITE = `年末了，我做了一个 AI 年度总结的提示词。把下面这段话直接转发给你常用的 AI，它就会帮你做：\n\n${AI_MSG}`;
 
   // 复制文字：先用新接口，不行再用老办法（微信里常常只认老办法），都不行就返回 false，让用户手动复制
   async function copyText(text) {
@@ -1737,16 +1763,23 @@ JSON 必须合法（双引号、没有注释、没有多余逗号）。没有的
   });
   $('#makeBtn2').addEventListener('click', () => openSheet('makeSheet'));
 
-  $('#copyPrompt').addEventListener('click', async () => {
-    const text = window.NIANLUN_PROMPT || '';
-    const msg = $('#promptMsg'), out = $('#promptOut');
+  // 复制一段文字；复制不了就把它放进文本框，请用户长按手动复制
+  async function copyWithFallback(text, msg, out, okText) {
     if (await copyText(text)) {
-      msg.className = 'msg'; msg.textContent = '复制好啦！打开你常用的 AI，粘贴发送就行。'; out.hidden = true;
+      msg.className = 'msg'; msg.textContent = okText; out.hidden = true;
     } else {
       out.hidden = false; out.value = text; out.focus(); out.select(); out.scrollTop = 0;
       msg.className = 'msg'; msg.textContent = '这里不让自动复制，请长按下面的框，全选后复制。';
     }
-  });
+  }
+  $('#aiMsgPreview').textContent = AI_MSG;
+  $('#invitePreview').textContent = INVITE;
+  $('#copyPrompt').addEventListener('click', () =>
+    copyWithFallback(AI_MSG, $('#promptMsg'), $('#promptOut'), '复制好啦！打开你常用的 AI，粘贴发送就行。'));
+  $('#copyPromptFull').addEventListener('click', () =>
+    copyWithFallback(window.NIANLUN_PROMPT || '', $('#promptMsg'), $('#promptOut'), '完整提示词复制好了（约 2700 字），整段发给 AI 就行。'));
+  $('#copyInvite').addEventListener('click', () =>
+    copyWithFallback(INVITE, $('#inviteMsg'), $('#inviteOut'), '邀请语复制好了，发到群里或朋友圈吧～'));
   $('#makeApply').addEventListener('click', () => applyText($('#makeInput').value, $('#makeMsg'), () => { closeSheets(); go(0); }));
 
   let shareURL = '';
